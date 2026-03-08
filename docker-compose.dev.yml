@@ -1,0 +1,94 @@
+services:
+  frontend:
+    build:
+      context: ./Base-Front-End
+      dockerfile: Dockerfile
+      target: dev
+    container_name: robdev-frontend-dev
+    env_file:
+      - ./.env.docker.shared
+      - ./Base-Front-End/.env
+    ports:
+      - '5173:5173'
+    volumes:
+      - ./Base-Front-End:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+
+  backend:
+    build:
+      context: ./Base-Back-End
+      dockerfile: Dockerfile
+    container_name: robdev-api-dev
+    env_file:
+      - ./.env.docker.shared
+      - ./Base-Back-End/.env
+    environment:
+      MONGO_URI: mongodb://database:27017/robdev-api
+      NODE_ENV: development
+      MAIL_API_BASE_URL: http://mail-backend:3001/api/v1
+    command: npm run dev:watch
+    ports:
+      - '3000:3000'
+    volumes:
+      - ./Base-Back-End:/app
+      - /app/node_modules
+    depends_on:
+      - database
+      - mail-backend
+
+  mail-backend:
+    build:
+      context: ./Base-Mail-Back-End
+      dockerfile: Dockerfile
+    container_name: robdev-mail-api-dev
+    env_file:
+      - ./.env.docker.shared
+      - ./Base-Mail-Back-End/.env
+    environment:
+      NODE_ENV: development
+    command: npm run dev:watch
+    ports:
+      - '3001:3001'
+    volumes:
+      - ./Base-Mail-Back-End:/app
+      - /app/node_modules
+    # depends_on:
+    #   - smtp
+
+  # SMTP local de test (Mailpit) — désactivé pour l'instant.
+  # À quoi ça sert :
+  # - recevoir les mails envoyés par mail-backend sans envoyer de vrais emails sur Internet
+  # - inspecter les messages dans une interface web locale
+  #
+  # Fonctionnement :
+  # - mail-backend envoie en SMTP vers ce service (host: smtp, port: 1025)
+  # - l'UI est accessible sur http://localhost:8025
+  #
+  # Pour l'activer :
+  # 1) décommenter ce bloc
+  # 2) configurer Base-Mail-Back-End/.env avec SMTP_HOST=smtp, SMTP_PORT=1025, SMTP_SECURE=false
+  # 3) relancer docker compose
+  #
+  # smtp:
+  #   image: axllent/mailpit:latest
+  #   container_name: robdev-smtp-dev
+  #   restart: unless-stopped
+  #   ports:
+  #     - "1025:1025"
+  #     - "8025:8025"
+
+  database:
+    build:
+      context: ./DataBase
+      dockerfile: Dockerfile
+    container_name: robdev-mongo-dev
+    restart: unless-stopped
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongo_data:/data/db
+
+volumes:
+  mongo_data:

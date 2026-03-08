@@ -1,0 +1,9 @@
+[submodule "Base-Front-End"]
+	path = Base-Front-End
+	url = ./Base-Front-End
+[submodule "Base-Back-End"]
+	path = Base-Back-End
+	url = ./Base-Back-End
+[submodule "Base-Mail-Back-End"]
+	path = Base-Mail-Back-End
+	url = ./Base-Mail-Back-End
