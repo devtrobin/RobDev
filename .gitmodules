@@ -1,9 +1,9 @@
 [submodule "Base-Front-End"]
 	path = Base-Front-End
-	url = ./Base-Front-End
+	url = ./git@github.com:devtrobin/Base-Front-End.git
 [submodule "Base-Back-End"]
 	path = Base-Back-End
-	url = ./Base-Back-End
+	url = ./git@github.com:devtrobin/Base-Back-End.git
 [submodule "Base-Mail-Back-End"]
 	path = Base-Mail-Back-End
-	url = ./Base-Mail-Back-End
+	url = ./git@github.com:devtrobin/Base-Mail-Back-End.git
